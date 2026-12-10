@@ -7,23 +7,53 @@
 #include <fstream>
 #include <stdexcept>
 #include <exception>
+#include <iguana/iguana.hpp>
+#include <sstream>
+#include <cstring>
 
 using std::runtime_error;
 
 namespace
 {
+	void checkArchiveResult(struct archive* archive, int result, const char* operation)
+	{
+		if (result < ARCHIVE_WARN)
+		{
+			throw runtime_error(string(operation) + ": " + archive_error_string(archive));
+		}
+	}
 	void archiveMetaFile(struct archive* archive, MetaData& metaData)
 	{
+		std::string json;
+		iguana::to_json(json, metaData);
 
+		struct archive_entry* entry = archive_entry_new();
+		if (!entry)
+		{
+			throw runtime_error("archive_entry_new failed for metadata");
+		}
+		archive_entry_set_pathname(entry, metaData.metafileName_.c_str());
+		archive_entry_set_filetype(entry, AE_IFREG);
+		archive_entry_set_perm(entry, 0644);
+		archive_entry_set_size(entry, static_cast<la_int64_t>(json.size()));
+		try
+		{
+			checkArchiveResult(archive, archive_write_header(archive, entry), "write metadata header");
+			const la_ssize_t written = archive_write_data(archive, json.data(), json.size());
+			if (written < 0 || static_cast<size_t>(written) != json.size())
+			{
+				throw runtime_error(std::string("write metadata data: ") + archive_error_string(archive));
+			}
+		}
+		catch (...)
+		{
+			archive_entry_free(entry);
+			throw;
+		}
+		archive_entry_free(entry);
 	}
 
-void checkArchiveResult(struct archive* archive, int result, const char* operation)
-{
-	if (result < ARCHIVE_WARN)
-	{
-		throw runtime_error(string(operation) + ": " + archive_error_string(archive));
-	}
-}
+
 }
 // 创建 gzip 压缩的 tar 包，将 sourceDirectory 下的普通文件写入 archivePath。
 ProjectArchive::ProjectArchive(MetaData meta, string output)
@@ -111,52 +141,52 @@ void ProjectArchive::createArchive()
 	}
 	try
 	{
-		checkArchiveResult(writer, archive_write_set_format_pax_restricted(writer), "set tar format");
-		checkArchiveResult(writer, archive_write_add_filter_gzip(writer), "enable gzip filter");
-		checkArchiveResult(writer, archive_write_open_filename(writer, archivePath.string().c_str()), "open archive");
+		//checkArchiveResult(writer, archive_write_set_format_pax_restricted(writer), "set tar format");
+		//checkArchiveResult(writer, archive_write_add_filter_gzip(writer), "enable gzip filter");
+		//checkArchiveResult(writer, archive_write_open_filename(writer, archivePath.string().c_str()), "open archive");
 
-		for (const auto& item : fs::recursive_directory_iterator(sourceDirectory))
-		{
-			if (!item.is_regular_file() || item.path() == archivePath)
-			{
-				continue;
-			}
+		//for (const auto& item : fs::recursive_directory_iterator(sourceDirectory))
+		//{
+		//	if (!item.is_regular_file() || item.path() == archivePath)
+		//	{
+		//		continue;
+		//	}
 
-			const fs::path relativePath = fs::relative(item.path(), sourceDirectory);
-			std::ifstream input(item.path(), std::ios::binary);
-			if (!input)
-			{
-				throw std::runtime_error("cannot open input file: " + item.path().string());
-			}
+		//	const fs::path relativePath = fs::relative(item.path(), sourceDirectory);
+		//	std::ifstream input(item.path(), std::ios::binary);
+		//	if (!input)
+		//	{
+		//		throw std::runtime_error("cannot open input file: " + item.path().string());
+		//	}
 
-			struct archive_entry* entry = archive_entry_new();
-			if (!entry)
-			{
-				throw std::runtime_error("archive_entry_new failed");
-			}
-			archive_entry_set_pathname(entry, relativePath.generic_string().c_str());
-			archive_entry_set_filetype(entry, AE_IFREG);
-			// archive_entry_set_perm expects permission bits; convert filesystem permissions
-			// explicitly without relying on POSIX-only mode_t (not defined by MSVC).
-			const auto permissions = static_cast<unsigned int>(fs::status(item.path()).permissions());
-			archive_entry_set_perm(entry, static_cast<int>(permissions & 0777u));
-			archive_entry_set_size(entry, static_cast<la_int64_t>(fs::file_size(item.path())));
-			checkArchiveResult(writer, archive_write_header(writer, entry), "write archive header");
+		//	struct archive_entry* entry = archive_entry_new();
+		//	if (!entry)
+		//	{
+		//		throw std::runtime_error("archive_entry_new failed");
+		//	}
+		//	archive_entry_set_pathname(entry, relativePath.generic_string().c_str());
+		//	archive_entry_set_filetype(entry, AE_IFREG);
+		//	// archive_entry_set_perm expects permission bits; convert filesystem permissions
+		//	// explicitly without relying on POSIX-only mode_t (not defined by MSVC).
+		//	const auto permissions = static_cast<unsigned int>(fs::status(item.path()).permissions());
+		//	archive_entry_set_perm(entry, static_cast<int>(permissions & 0777u));
+		//	archive_entry_set_size(entry, static_cast<la_int64_t>(fs::file_size(item.path())));
+		//	checkArchiveResult(writer, archive_write_header(writer, entry), "write archive header");
 
-			std::array<char, 64 * 1024> buffer{};
-			while (input)
-			{
-				input.read(buffer.data(), static_cast<std::streamsize>(buffer.size()));
-				const auto bytesRead = input.gcount();
-				if (bytesRead > 0 && archive_write_data(writer, buffer.data(), static_cast<size_t>(bytesRead)) < 0)
-				{
-					archive_entry_free(entry);
-					throw std::runtime_error(std::string("write archive data: ") + archive_error_string(writer));
-				}
-			}
-			archive_entry_free(entry);
-		}
-		checkArchiveResult(writer, archive_write_close(writer), "close archive");
+		//	std::array<char, 64 * 1024> buffer{};
+		//	while (input)
+		//	{
+		//		input.read(buffer.data(), static_cast<std::streamsize>(buffer.size()));
+		//		const auto bytesRead = input.gcount();
+		//		if (bytesRead > 0 && archive_write_data(writer, buffer.data(), static_cast<size_t>(bytesRead)) < 0)
+		//		{
+		//			archive_entry_free(entry);
+		//			throw std::runtime_error(std::string("write archive data: ") + archive_error_string(writer));
+		//		}
+		//	}
+		//	archive_entry_free(entry);
+		//}
+		//checkArchiveResult(writer, archive_write_close(writer), "close archive");
 	}
 	catch (...)
 	{
