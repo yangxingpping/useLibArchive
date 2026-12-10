@@ -28,16 +28,18 @@ enum class ErrorDetail : std::uint16_t
 class ErrorCode
 {
 public:
-	constexpr ErrorCode(ErrorDomain domain, ErrorCategory category, ErrorDetail detail) noexcept
-		: ErrorCode(static_cast<std::uint8_t>(domain), static_cast<std::uint8_t>(category),
-			static_cast<std::uint16_t>(detail))
+	template <typename Detail>
+	constexpr ErrorCode(ErrorDomain domain, ErrorCategory category, Detail detail) noexcept
+		: ErrorCode(static_cast<std::uint8_t>(domain), static_cast<std::uint8_t>(category), static_cast<std::uint16_t>(detail))
 	{
+		static_assert(
+			std::is_same_v<Detail, ErrorDetail>,
+			"detail must be ErrorDetail");
 	}
 
 	constexpr ErrorCode(std::uint8_t domain, std::uint8_t category, std::uint16_t detail) noexcept
 		: domain_(domain), category_(category), detail_(detail)
-	{
-	}
+	{}
 
 	constexpr std::uint8_t domain() const noexcept { return domain_; }
 	constexpr std::uint8_t category() const noexcept { return category_; }
@@ -72,8 +74,7 @@ class AppException : public std::runtime_error
 public:
 	AppException(ErrorCode code, const std::string& message)
 		: std::runtime_error(message), code_(code)
-	{
-	}
+	{}
 
 	const ErrorCode& code() const noexcept { return code_; }
 
