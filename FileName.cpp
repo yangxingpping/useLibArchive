@@ -39,6 +39,10 @@ int main(void)
 	auto avar = NAMEOF(bbb);
 	spdlog::info("hello,world");
 
+	MetaData metadata;
+	ProjectArchive mm(metadata, "hello.tar.gz");
+	mm.createArchive();
+
 	// 示例：取消注释并替换为实际目录和压缩包路径后调用。
 	/*ProjectArchive projectArchive;
 	projectArchive.createArchive("x64/", "output.tar.gz");

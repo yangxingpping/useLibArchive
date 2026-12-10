@@ -56,30 +56,7 @@ namespace
 		std::string json;
 		iguana::to_json(metaData, json);
 
-		struct archive_entry* entry = archive_entry_new();
-		if (!entry)
-		{
-			throw runtime_error("archive_entry_new failed for metadata");
-		}
-		archive_entry_set_pathname(entry, metaData.metafileName_.c_str());
-		archive_entry_set_filetype(entry, AE_IFREG);
-		archive_entry_set_perm(entry, 0644);
-		archive_entry_set_size(entry, static_cast<la_int64_t>(json.size()));
-		try
-		{
-			checkArchiveResult(archive, archive_write_header(archive, entry), "write metadata header");
-			const la_ssize_t written = archive_write_data(archive, json.data(), json.size());
-			if (written < 0 || static_cast<size_t>(written) != json.size())
-			{
-				throw runtime_error(std::string("write metadata data: ") + archive_error_string(archive));
-			}
-		}
-		catch (...)
-		{
-			archive_entry_free(entry);
-			throw;
-		}
-		archive_entry_free(entry);
+		archiveFileContext(archive, metaData.metafileName_, json);
 	}
 
 
@@ -170,6 +147,7 @@ void ProjectArchive::createArchive()
 	}
 	try
 	{
+		archiveMetaFile(writer, meta_);
 		//checkArchiveResult(writer, archive_write_set_format_pax_restricted(writer), "set tar format");
 		//checkArchiveResult(writer, archive_write_add_filter_gzip(writer), "enable gzip filter");
 		//checkArchiveResult(writer, archive_write_open_filename(writer, archivePath.string().c_str()), "open archive");
