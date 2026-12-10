@@ -43,6 +43,10 @@ namespace
 				throw runtime_error(std::string("write metadata data: ") + archive_error_string(archive));
 			}
 		}
+		catch (const runtime_error& e)
+		{
+			throw;
+		}
 		catch (...)
 		{
 			archive_entry_free(entry);
@@ -127,6 +131,10 @@ void ProjectArchive::createArchive(const fs::path& sourceDirectory, const fs::pa
 			archive_entry_free(entry);
 		}
 		checkArchiveResult(writer, archive_write_close(writer), "close archive");
+	}
+	catch (std::runtime_error& e)
+	{
+		throw;
 	}
 	catch (...)
 	{
