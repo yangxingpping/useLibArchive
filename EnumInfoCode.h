@@ -2,6 +2,7 @@
 
 enum class ErrorDomain : uint16_t
 {
+	Invalid,
 	Common = 1,
 	Archive = 2,
 };

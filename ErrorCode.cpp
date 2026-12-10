@@ -7,6 +7,7 @@
 #include <string>
 
 #include "ErrorCode.h"
+#include "SMLog.h"
 
 using std::to_string;
 
@@ -29,7 +30,11 @@ constexpr uint64_t ErrorCode::value() const noexcept
 string ErrorCode::toString() const
 {
 	auto edomain = magic_enum::enum_cast<ErrorDomain>(domain_);
-	return fmt::format("{}-{}-{}" ,magic_enum::enum_name(edomain.value()), category_ ,detail_);
+	if (!edomain.has_value())
+	{
+		SMW("invalid domain value {}", domain_);
+	}
+	return fmt::format("{}-{}-{}" ,magic_enum::enum_name(edomain.value_or(ErrorDomain::Invalid)), category_ ,detail_);
 }
 
 constexpr ErrorCode ErrorCode::fromValue(uint64_t value) noexcept
