@@ -71,3 +71,4 @@ output.tar.gz
 # test output & cache
 Testing/
 .cache/
+meta.json

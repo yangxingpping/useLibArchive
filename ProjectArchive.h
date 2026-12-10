@@ -37,7 +37,9 @@ YLT_REFL(Ax3, origin, xdir, zdir);
 struct OneToolMetaData
 {
 	string toolStp;
+	string oToolStp;
 	vector<string> chipStls;
+	vector<string> oChipStls;
 	vector<Ax3> machineDirs;
 	string outDir{ "toolPath" };
 };
