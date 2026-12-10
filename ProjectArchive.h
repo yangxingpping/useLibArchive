@@ -51,7 +51,7 @@ struct MetaData
 	vector<OneToolMetaData> tools;
 	string metafileName_{ "meta.json" };
 };
-YLT_REFL(MetaData, major, minor, revnum, tools);
+YLT_REFL(MetaData, major, minor, revnum, tools, metafileName_);
 
 class ProjectArchive
 {
