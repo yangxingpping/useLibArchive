@@ -207,8 +207,8 @@ int main(void)
 	{
 		spdlog::info("{}", item);
 	}
-	// const auto data = readArchiveFile("output.tar.gz", "relative/path.txt");
-	// std::cout.write(data.data(), static_cast<std::streamsize>(data.size()));
+	const auto data = readArchiveFile("output.tar.gz", "Debug/archive.dll");
+	//std::cout.write(data.data(), static_cast<std::streamsize>(data.size()));
 
 	return 0;
 }
