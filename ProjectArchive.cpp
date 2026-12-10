@@ -21,6 +21,11 @@ void checkArchiveResult(struct archive* archive, int result, const char* operati
 }
 }
 // 创建 gzip 压缩的 tar 包，将 sourceDirectory 下的普通文件写入 archivePath。
+ProjectArchive::ProjectArchive(MetaData meta, string output)
+	: meta_(std::move(meta)), output_(std::move(output))
+{
+}
+
 void ProjectArchive::createArchive(const fs::path& sourceDirectory, const fs::path& archivePath)
 {
 	if (!fs::is_directory(sourceDirectory))
