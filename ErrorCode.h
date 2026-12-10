@@ -33,7 +33,7 @@ public:
 
 	static constexpr ErrorCode fromValue(uint64_t value) noexcept;
 
-	static constexpr ErrorCode success();
+	static constexpr ErrorCode success() noexcept;
 
 private:
 	uint16_t domain_;
