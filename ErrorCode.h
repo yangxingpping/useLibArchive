@@ -47,9 +47,11 @@ public:
 	constexpr uint32_t detail() const noexcept { return detail_; }
 	constexpr uint64_t value() const noexcept
 	{
-		
-		return (static_cast<uint32_t>(domain_) << 48) |
-			(static_cast<uint32_t>(category_) << 32) | detail_;
+		uint64_t ret{ 0 };
+		ret |= detail_;
+		ret |= (static_cast<uint64_t>(domain_) << 48);
+		ret |= (static_cast<uint64_t>(category_) << 32);
+		return ret;
 	}
 
 	std::string toString() const
@@ -57,18 +59,18 @@ public:
 		return std::to_string(domain_) + "-" + std::to_string(category_) + "-" + std::to_string(detail_);
 	}
 
-	static constexpr ErrorCode fromValue(std::uint64_t value) noexcept
+	static constexpr ErrorCode fromValue(uint64_t value) noexcept
 	{
-		return ErrorCode(static_cast<std::uint16_t>(value >> 48),
-			static_cast<std::uint16_t>(value >> 32), static_cast<std::uint32_t>(value));
+		return ErrorCode(static_cast<uint16_t>(value >> 48),
+			static_cast<uint16_t>(value >> 32), static_cast<uint32_t>(value));
 	}
 
 	static constexpr ErrorCode success() noexcept { return ErrorCode(0, 0, 0); }
 
 private:
-	std::uint16_t domain_;
-	std::uint16_t category_;
-	std::uint32_t detail_;
+	uint16_t domain_;
+	uint16_t category_;
+	uint32_t detail_;
 };
 
 class AppException : public std::runtime_error
