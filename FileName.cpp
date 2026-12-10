@@ -12,6 +12,8 @@
 #include <string>
 #include <vector>
 
+#include "ErrorCode.h"
+
 namespace fs = std::filesystem;
 
 int add(int a, int b)
