@@ -60,6 +60,9 @@ compile_commands.json
 # vcpkg
 vcpkg_installed/
 
+.vs/
+Project73/
+
 # debug information files
 *.dwo
 
