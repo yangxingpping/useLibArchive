@@ -22,6 +22,35 @@ namespace
 			throw runtime_error(string(operation) + ": " + archive_error_string(archive));
 		}
 	}
+
+	void archiveFileContext(struct archive* archive, string& archivefilename, string& context)
+	{
+		struct archive_entry* entry = archive_entry_new();
+		if (!entry)
+		{
+			throw runtime_error("archive_entry_new failed for metadata");
+		}
+		archive_entry_set_pathname(entry, archivefilename.c_str());
+		archive_entry_set_filetype(entry, AE_IFREG);
+		archive_entry_set_perm(entry, 0644);
+		archive_entry_set_size(entry, static_cast<la_int64_t>(context.size()));
+		try
+		{
+			checkArchiveResult(archive, archive_write_header(archive, entry), "write metadata header");
+			const la_ssize_t written = archive_write_data(archive, context.data(), context.size());
+			if (written < 0 || static_cast<size_t>(written) != context.size())
+			{
+				throw runtime_error(std::string("write metadata data: ") + archive_error_string(archive));
+			}
+		}
+		catch (...)
+		{
+			archive_entry_free(entry);
+			throw;
+		}
+		archive_entry_free(entry);
+	}
+
 	void archiveMetaFile(struct archive* archive, MetaData& metaData)
 	{
 		std::string json;
