@@ -25,7 +25,7 @@ namespace
 	void archiveMetaFile(struct archive* archive, MetaData& metaData)
 	{
 		std::string json;
-		iguana::to_json(json, metaData);
+		iguana::to_json(metaData, json);
 
 		struct archive_entry* entry = archive_entry_new();
 		if (!entry)
