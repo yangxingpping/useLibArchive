@@ -1,11 +1,13 @@
 #pragma once
 
 #include <iguana/iguana.hpp>
+#include <filesystem>
 #include <string>
 #include <vector>
 
 using std::string;
 using std::vector;
+namespace fs = std::filesystem;
 
 struct Ax3Dir
 {
@@ -53,6 +55,9 @@ YLT_REFL(MetaData, major, minor, revnum, tools);
 class ProjectArchive
 {
 public:
+	void createArchive(const fs::path& sourceDirectory, const fs::path& archivePath);
+	vector<string> listArchive(const fs::path& archivePath);
+	vector<char> readArchiveFile(const fs::path& archivePath, const string& entryPath);
 
 private:
 	MetaData meta_;
