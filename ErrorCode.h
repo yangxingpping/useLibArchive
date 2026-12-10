@@ -4,10 +4,36 @@
 #include <stdexcept>
 #include <string>
 
+// 三段分别使用枚举定义，底层数值仍按 8/8/16 位编码。
+enum class ErrorDomain : std::uint8_t
+{
+	Common = 1,
+	Archive = 2,
+};
+
+enum class ErrorCategory : std::uint8_t
+{
+	General = 1,
+	InputOutput = 2,
+};
+
+enum class ErrorDetail : std::uint16_t
+{
+	Unknown = 1,
+	InvalidArgument = 2,
+	NotFound = 3,
+};
+
 // 三段式错误码：业务域(8位)-错误类型(8位)-具体错误(16位)。
 class ErrorCode
 {
 public:
+	constexpr ErrorCode(ErrorDomain domain, ErrorCategory category, ErrorDetail detail) noexcept
+		: ErrorCode(static_cast<std::uint8_t>(domain), static_cast<std::uint8_t>(category),
+			static_cast<std::uint16_t>(detail))
+	{
+	}
+
 	constexpr ErrorCode(std::uint8_t domain, std::uint8_t category, std::uint16_t detail) noexcept
 		: domain_(domain), category_(category), detail_(detail)
 	{
