@@ -67,7 +67,50 @@ namespace
 
 	void archiveModelFiles(struct archive* archive, MetaData& metaData)
 	{
+		auto addFile = [archive](const string& sourceName, const fs::path& archivePath)
+		{
+			if (sourceName.empty()) return;
+			const fs::path source(sourceName);
+			std::ifstream input(source, std::ios::binary);
+			if (!input) throw runtime_error("cannot open model file: " + source.string());
+			struct archive_entry* entry = archive_entry_new();
+			if (!entry) throw runtime_error("archive_entry_new failed for model file");
+			archive_entry_set_pathname(entry, archivePath.generic_string().c_str());
+			archive_entry_set_filetype(entry, AE_IFREG);
+			archive_entry_set_perm(entry, 0644);
+			archive_entry_set_size(entry, static_cast<la_int64_t>(fs::file_size(source)));
+			try
+			{
+				checkArchiveResult(archive, archive_write_header(archive, entry), "write model header");
+				std::array<char, 64 * 1024> buffer{};
+				while (input)
+				{
+					input.read(buffer.data(), static_cast<std::streamsize>(buffer.size()));
+					const auto count = input.gcount();
+					if (count > 0)
+					{
+						const la_ssize_t written = archive_write_data(archive, buffer.data(), static_cast<size_t>(count));
+						if (written < 0 || written != count)
+							throw runtime_error(string("write model data: ") + archive_error_string(archive));
+					}
+				}
+			}
+			catch (...)
+			{
+				archive_entry_free(entry);
+				throw;
+			}
+			archive_entry_free(entry);
+		};
 
+		for (const auto& tool : metaData.tools)
+		{
+			if (!tool.oToolStp.empty())
+				addFile(tool.oToolStp, fs::path("toolStp") / fs::path(tool.oToolStp).filename());
+			for (const auto& source : tool.oChipStls)
+				if (!source.empty())
+					addFile(source, fs::path("chipStls") / fs::path(source).filename());
+		}
 	}
 
 
@@ -164,9 +207,8 @@ void ProjectArchive::createArchive()
 		checkArchiveResult(writer, archive_write_add_filter_gzip(writer), "enable gzip filter");
 		checkArchiveResult(writer, archive_write_open_filename(writer, output_.c_str()), "open archive");
 		archiveMetaFile(writer, meta_);
+		archiveModelFiles(writer, meta_);
 		checkArchiveResult(writer, archive_write_close(writer), "close archive");
-
-
 	}
 	catch (...)
 	{
