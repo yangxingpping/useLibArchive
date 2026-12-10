@@ -7,6 +7,7 @@
 
 #include "ErrorCode.h"
 
+using std::to_string;
 
 constexpr ErrorCode::ErrorCode(uint16_t domain, uint16_t category, uint32_t detail) noexcept
 	: domain_(domain), category_(category), detail_(detail)
@@ -24,9 +25,9 @@ constexpr uint64_t ErrorCode::value() const noexcept
 	return ret;
 }
 
-std::string ErrorCode::toString() const
+string ErrorCode::toString() const
 {
-	return std::to_string(domain_) + "-" + std::to_string(category_) + "-" + std::to_string(detail_);
+	return to_string(domain_) + "-" + to_string(category_) + "-" + to_string(detail_);
 }
 
 constexpr ErrorCode ErrorCode::fromValue(uint64_t value) noexcept
@@ -41,8 +42,8 @@ constexpr ErrorCode ErrorCode::success() noexcept
 }
 
 
-AppException::AppException(ErrorCode code, const std::string& message)
-	: std::runtime_error(message), code_(code)
+AppException::AppException(ErrorCode code, const string& message)
+	: runtime_error(message), code_(code)
 {}
 
 const ErrorCode& AppException::code() const noexcept { return code_; }
