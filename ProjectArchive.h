@@ -49,6 +49,7 @@ struct MetaData
 	uint32_t minor{ 1 };
 	uint32_t revnum{ 1 };
 	vector<OneToolMetaData> tools;
+	string metafileName_{ "meta.json" };
 };
 YLT_REFL(MetaData, major, minor, revnum, tools);
 
@@ -58,6 +59,7 @@ public:
 	ProjectArchive(MetaData meta, string output);
 
 	void createArchive(const fs::path& sourceDirectory, const fs::path& archivePath);
+	void createArchive();
 	vector<string> listArchive(const fs::path& archivePath);
 	vector<char> readArchiveFile(const fs::path& archivePath, const string& entryPath);
 
