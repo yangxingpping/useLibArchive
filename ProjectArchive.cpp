@@ -65,6 +65,11 @@ namespace
 		archiveFileContext(archive, metaData.metafileName_, json);
 	}
 
+	void archiveModelFiles(struct archive* archive, MetaData& metaData)
+	{
+
+	}
+
 
 }
 // 创建 gzip 压缩的 tar 包，将 sourceDirectory 下的普通文件写入 archivePath。

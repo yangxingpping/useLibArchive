@@ -40,7 +40,7 @@ int main(void)
 	spdlog::info("hello,world");
 
 	MetaData metadata;
-	ProjectArchive mm(metadata, "hello.tar.gz");
+	ProjectArchive mm(metadata, "output.tar.gz");
 	mm.createArchive();
 
 	// 示例：取消注释并替换为实际目录和压缩包路径后调用。
