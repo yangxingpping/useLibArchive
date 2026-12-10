@@ -40,6 +40,11 @@ int main(void)
 	spdlog::info("hello,world");
 
 	MetaData metadata;
+	OneToolMetaData td;
+	td.chipStls = { "stl1.stl", "stl2.stl" };
+	td.toolStp = "stp1.stp";
+	metadata.tools.push_back(td);
+
 	ProjectArchive mm(metadata, "output.tar.gz");
 	mm.createArchive();
 
