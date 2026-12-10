@@ -8,6 +8,7 @@
 #include "EnumInfoCode.h"
 
 using std::string;
+using std::runtime_error;
 
 class ErrorCode
 {
@@ -21,34 +22,18 @@ public:
 			"detail must be ErrorDetail");
 	}
 
-	constexpr ErrorCode(uint16_t domain, uint16_t category, uint32_t detail) noexcept
-		: domain_(domain), category_(category), detail_(detail)
-	{}
+	constexpr ErrorCode(uint16_t domain, uint16_t category, uint32_t detail) noexcept;
 
-	constexpr uint16_t domain() const noexcept { return domain_; }
-	constexpr uint16_t category() const noexcept { return category_; }
-	constexpr uint32_t detail() const noexcept { return detail_; }
-	constexpr uint64_t value() const noexcept
-	{
-		uint64_t ret{ 0 };
-		ret |= detail_;
-		ret |= (static_cast<uint64_t>(domain_) << 48);
-		ret |= (static_cast<uint64_t>(category_) << 32);
-		return ret;
-	}
+	constexpr uint16_t domain() const noexcept;
+	constexpr uint16_t category() const noexcept;
+	constexpr uint32_t detail() const noexcept;
+	constexpr uint64_t value() const noexcept;
 
-	std::string toString() const
-	{
-		return std::to_string(domain_) + "-" + std::to_string(category_) + "-" + std::to_string(detail_);
-	}
+	string toString() const;
 
-	static constexpr ErrorCode fromValue(uint64_t value) noexcept
-	{
-		return ErrorCode(static_cast<uint16_t>(value >> 48),
-			static_cast<uint16_t>(value >> 32), static_cast<uint32_t>(value));
-	}
+	static constexpr ErrorCode fromValue(uint64_t value) noexcept;
 
-	static constexpr ErrorCode success() noexcept { return ErrorCode(0, 0, 0); }
+	static constexpr ErrorCode success();
 
 private:
 	uint16_t domain_;
@@ -56,14 +41,12 @@ private:
 	uint32_t detail_;
 };
 
-class AppException : public std::runtime_error
+class AppException : public runtime_error
 {
 public:
-	AppException(ErrorCode code, const std::string& message)
-		: std::runtime_error(message), code_(code)
-	{}
+	AppException(ErrorCode code, const string& message);
 
-	const ErrorCode& code() const noexcept { return code_; }
+	const ErrorCode& code() const noexcept;
 
 private:
 	ErrorCode code_;
