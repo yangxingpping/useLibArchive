@@ -165,6 +165,8 @@ void ProjectArchive::createArchive()
 		checkArchiveResult(writer, archive_write_open_filename(writer, output_.c_str()), "open archive");
 		archiveMetaFile(writer, meta_);
 		checkArchiveResult(writer, archive_write_close(writer), "close archive");
+
+
 	}
 	catch (...)
 	{

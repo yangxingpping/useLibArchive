@@ -41,8 +41,11 @@ int main(void)
 
 	MetaData metadata;
 	OneToolMetaData td;
+	
 	td.chipStls = { "stl1.stl", "stl2.stl" };
 	td.toolStp = "stp1.stp";
+	td.oToolStp = "x64/Debug/archive.dll";
+	td.oChipStls = { "x64/Release/fmt.dll", "x64/Release/Project73.pdb" };
 	metadata.tools.push_back(td);
 
 	ProjectArchive mm(metadata, "output.tar.gz");

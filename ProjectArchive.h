@@ -43,7 +43,7 @@ struct OneToolMetaData
 	vector<Ax3> machineDirs;
 	string outDir{ "toolPath" };
 };
-YLT_REFL(OneToolMetaData, toolStp, chipStls, machineDirs);
+YLT_REFL(OneToolMetaData, toolStp, chipStls, machineDirs, outDir);
 
 struct MetaData
 {
