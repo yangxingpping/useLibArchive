@@ -155,7 +155,8 @@ namespace
 			for (auto& source : tool.oChipStls)
 			{
 				if (source.empty()) continue;
-				string archiveStlPath = fmt::format("chipStls/{}", source);
+				fs::path srcPath(source);
+				string archiveStlPath = fmt::format("chipStls/{}", srcPath.filename().string());
 				archiveFile(archive, archiveStlPath, source);
 			}
 				/*if (!source.empty())
