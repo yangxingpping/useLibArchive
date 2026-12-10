@@ -1,6 +1,7 @@
 #pragma once
 
 #include <magic_enum/magic_enum.hpp>
+#include <fmt/format.h>
 #include <cstdint>
 #include <stdexcept>
 #include <string>
@@ -27,7 +28,8 @@ constexpr uint64_t ErrorCode::value() const noexcept
 
 string ErrorCode::toString() const
 {
-	return to_string(domain_) + "-" + to_string(category_) + "-" + to_string(detail_);
+	auto edomain = magic_enum::enum_cast<ErrorDomain>(domain_);
+	return fmt::format("{}-{}-{}" ,magic_enum::enum_name(edomain.value()), category_ ,detail_);
 }
 
 constexpr ErrorCode ErrorCode::fromValue(uint64_t value) noexcept
