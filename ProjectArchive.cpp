@@ -10,6 +10,7 @@
 #include <iguana/iguana.hpp>
 #include <sstream>
 #include <cstring>
+#include "SMLog.h"
 
 using std::runtime_error;
 
@@ -45,6 +46,7 @@ namespace
 		}
 		catch (const runtime_error& e)
 		{
+			SMW("runtime error ={}", e.what());
 			throw;
 		}
 		catch (...)
@@ -146,8 +148,6 @@ void ProjectArchive::createArchive(const fs::path& sourceDirectory, const fs::pa
 
 void ProjectArchive::createArchive()
 {
-	
-
 	struct archive* writer = archive_write_new();
 	if (!writer)
 	{
@@ -155,53 +155,11 @@ void ProjectArchive::createArchive()
 	}
 	try
 	{
+		checkArchiveResult(writer, archive_write_set_format_pax_restricted(writer), "set tar format");
+		checkArchiveResult(writer, archive_write_add_filter_gzip(writer), "enable gzip filter");
+		checkArchiveResult(writer, archive_write_open_filename(writer, output_.c_str()), "open archive");
 		archiveMetaFile(writer, meta_);
-		//checkArchiveResult(writer, archive_write_set_format_pax_restricted(writer), "set tar format");
-		//checkArchiveResult(writer, archive_write_add_filter_gzip(writer), "enable gzip filter");
-		//checkArchiveResult(writer, archive_write_open_filename(writer, archivePath.string().c_str()), "open archive");
-
-		//for (const auto& item : fs::recursive_directory_iterator(sourceDirectory))
-		//{
-		//	if (!item.is_regular_file() || item.path() == archivePath)
-		//	{
-		//		continue;
-		//	}
-
-		//	const fs::path relativePath = fs::relative(item.path(), sourceDirectory);
-		//	std::ifstream input(item.path(), std::ios::binary);
-		//	if (!input)
-		//	{
-		//		throw std::runtime_error("cannot open input file: " + item.path().string());
-		//	}
-
-		//	struct archive_entry* entry = archive_entry_new();
-		//	if (!entry)
-		//	{
-		//		throw std::runtime_error("archive_entry_new failed");
-		//	}
-		//	archive_entry_set_pathname(entry, relativePath.generic_string().c_str());
-		//	archive_entry_set_filetype(entry, AE_IFREG);
-		//	// archive_entry_set_perm expects permission bits; convert filesystem permissions
-		//	// explicitly without relying on POSIX-only mode_t (not defined by MSVC).
-		//	const auto permissions = static_cast<unsigned int>(fs::status(item.path()).permissions());
-		//	archive_entry_set_perm(entry, static_cast<int>(permissions & 0777u));
-		//	archive_entry_set_size(entry, static_cast<la_int64_t>(fs::file_size(item.path())));
-		//	checkArchiveResult(writer, archive_write_header(writer, entry), "write archive header");
-
-		//	std::array<char, 64 * 1024> buffer{};
-		//	while (input)
-		//	{
-		//		input.read(buffer.data(), static_cast<std::streamsize>(buffer.size()));
-		//		const auto bytesRead = input.gcount();
-		//		if (bytesRead > 0 && archive_write_data(writer, buffer.data(), static_cast<size_t>(bytesRead)) < 0)
-		//		{
-		//			archive_entry_free(entry);
-		//			throw std::runtime_error(std::string("write archive data: ") + archive_error_string(writer));
-		//		}
-		//	}
-		//	archive_entry_free(entry);
-		//}
-		//checkArchiveResult(writer, archive_write_close(writer), "close archive");
+		checkArchiveResult(writer, archive_write_close(writer), "close archive");
 	}
 	catch (...)
 	{
