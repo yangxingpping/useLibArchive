@@ -202,7 +202,7 @@ int main(void)
 	spdlog::info("hello,world");
 
 	// 示例：取消注释并替换为实际目录和压缩包路径后调用。
-	createArchive("input", "output.tar.gz");
+	createArchive("x64/", "output.tar.gz");
 	// for (const auto& item : listArchive("output.tar.gz")) std::cout << item << '\n';
 	// const auto data = readArchiveFile("output.tar.gz", "relative/path.txt");
 	// std::cout.write(data.data(), static_cast<std::streamsize>(data.size()));

@@ -63,6 +63,8 @@ vcpkg_installed/
 .vs/
 Project73/
 
+output.tar.gz
+
 # debug information files
 *.dwo
 
